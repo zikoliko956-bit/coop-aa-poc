@@ -1,0 +1,51 @@
+name: COOP local PoC tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "poc/**"
+    paths:
+      - ".github/workflows/coop-tests.yml"
+      - "**/*.oscript"
+      - "**/*.js"
+      - "package.json"
+      - "package-lock.json"
+
+permissions:
+  contents: read
+
+jobs:
+  coop-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout PoC branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (project-compatible baseline)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "10.24.1"
+
+      - name: Show runtime versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run COOP test suite
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:all 2>&1 | tee coop-test-output.log
+
+      - name: Preserve test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coop-test-output
+          path: coop-test-output.log
+          if-no-files-found: ignore
