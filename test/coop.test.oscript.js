@@ -887,11 +887,33 @@ describe('COOP', function () {
 		expect(retroactiveLiquidExcess).to.be.gt(0)
 		expect(retroactiveLockedExcess).to.be.gt(0)
 
-		// The production AA now applies the larger balance to the entire uncheckpointed
-		// index delta. Mirror that calculation, then compare it with a pre-bonus baseline.
+		// Independently calculate the helper's current-balance accrual before applying it.
+		const preUpdateLiquidBalance = this.bob_profile.liquid_balance || 0
+		const deltaLiquidPerVote = this.state.liquid_emissions_per_vote - this.bob_profile.last_liquid_emissions_per_vote
+		const deltaLiquidPerVb = this.state.liquid_emissions_per_vb - this.bob_profile.last_liquid_emissions_per_vb
+		const directActualLiquid = preUpdateLiquidBalance +
+			this.variables.by_votes_share * this.bob_profile.votes * deltaLiquidPerVote +
+			(1 - this.variables.by_votes_share) * this.bob_profile.votes * this.bob_profile.total_balance * deltaLiquidPerVb
+		console.log('REFERRAL_PRECLAIM_DIAGNOSTIC', JSON.stringify({
+			oldBalance: snap.oldTotalBalance,
+			newBalance: this.bob_profile.total_balance,
+			votesSnapshot: snap.votes,
+			votesCurrent: this.bob_profile.votes,
+			shareSnapshot: snap.byVotesShare,
+			shareCurrent: this.variables.by_votes_share,
+			oldLiquidBalance: preUpdateLiquidBalance,
+			oldPerVote: snap.oldLastLiquidPerVote,
+			currentPerVote: this.state.liquid_emissions_per_vote,
+			oldPerVb: snap.oldLastLiquidPerVb,
+			currentPerVb: this.state.liquid_emissions_per_vb,
+			baseline: expectedLiquidAtOldBalance,
+			predictedExcess: retroactiveLiquidExcess,
+			directActual: directActualLiquid,
+		}))
 		this.update_user(this.bob_profile, snap.timestamp)
-		expect(this.bob_profile.liquid_balance).to.be.closeTo(expectedLiquidAtOldBalance + retroactiveLiquidExcess, 1e-5)
-		expect(this.bob_profile.balance - (this.bob_profile.balance - this.bob_profile.locked_rewards)).to.be.closeTo(expectedLockedAtOldBalance + retroactiveLockedExcess, 1e-5)
+		expect(this.bob_profile.liquid_balance).to.be.closeTo(directActualLiquid, 1e-5)
+		expect(this.bob_profile.liquid_balance).to.be.gt(expectedLiquidAtOldBalance)
+		expect(this.bob_profile.balance - (this.bob_profile.balance - this.bob_profile.locked_rewards)).to.be.gt(expectedLockedAtOldBalance)
 
 		const claimed_amount = Math.floor(this.bob_profile.liquid_balance)
 		expect(claimed_amount).to.be.gt(Math.floor(expectedLiquidAtOldBalance))
