@@ -33,10 +33,10 @@ jobs:
           ref: d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a
           path: upstream
 
-      - name: Set up Node.js 20 (compatible with resolved transitive dependencies)
+      - name: Set up Node.js 22.18 (required by rocksdb-js native binding)
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22.18.0"
 
       - name: Show runtime versions and source revision
         run: |
@@ -70,4 +70,4 @@ jobs:
           path: coop-test-output.log
           if-no-files-found: ignore
 
-# Retry trigger: dependency installation uses Node 20.
+# Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
