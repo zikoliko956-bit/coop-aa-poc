@@ -46,10 +46,11 @@ jobs:
           test -f upstream/package.json
           test -f upstream/test/coop.test.oscript.js
 
-      - name: Validate and apply stale-votes PoC patch
+      - name: Install instrumented stale-votes PoC test
         run: |
-          git -C upstream apply --recount --check ../harness/coop-stale-votes-poc\(1\).patch
-          git -C upstream apply --recount ../harness/coop-stale-votes-poc\(1\).patch
+          cp harness/test/coop.test.oscript.js upstream/test/coop.test.oscript.js
+          git -C upstream diff --check
+          git -C upstream diff --stat
 
       - name: Install upstream dependencies
         working-directory: upstream
