@@ -72,4 +72,4 @@ jobs:
           if-no-files-found: ignore
 
 # Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
-# Run the quantitative PoC with the active 50% vote-reward share.
+# Run the quantitative PoC with governance-derived reward share and shortfall assertions.
