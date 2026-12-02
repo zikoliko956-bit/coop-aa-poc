@@ -48,8 +48,8 @@ jobs:
 
       - name: Validate and apply stale-votes PoC patch
         run: |
-          git -C upstream apply --recount --check harness/coop-stale-votes-poc\(1\).patch
-          git -C upstream apply --recount harness/coop-stale-votes-poc\(1\).patch
+          git -C upstream apply --recount --check ../harness/coop-stale-votes-poc\(1\).patch
+          git -C upstream apply --recount ../harness/coop-stale-votes-poc\(1\).patch
 
       - name: Install upstream dependencies
         working-directory: upstream
