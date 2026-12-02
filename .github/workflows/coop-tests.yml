@@ -69,3 +69,5 @@ jobs:
           name: coop-test-output
           path: coop-test-output.log
           if-no-files-found: ignore
+
+# Retry trigger: dependency installation uses Node 20.
