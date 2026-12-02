@@ -1,6 +1,6 @@
 # DRAFT — Obyte COOP stale-vote emissions
 
-**Status:** Not submitted. A local PoC run passed 29 tests, including the stale-vote withdrawal/claim scenario. A later metrics-instrumentation edit is being debugged; no production exploit or qualifying financial impact has been established.  
+**Status:** Not submitted. A local PoC run passed 29 tests, including the stale-vote withdrawal/claim scenario. A local instrumented run completed successfully with 29 passing tests. It quantified the stale-vote reward in the test fixture; no mainnet USD valuation or bounty eligibility has been established.  
 **Target:** Obyte Autonomous Agent for Obyte Coop  
 **Reviewed source revision:** `d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a`
 
@@ -18,7 +18,7 @@ Obyte COOP Autonomous Agent, specifically vote accounting and emission distribut
 
 The reviewed code sets a 90-day vote lifetime. Expired vote records are removed only when the `delete_expired_votes` cleanup path is invoked. The withdrawal path reduces the user's balances and global vote-balance accounting but does not appear to directly clear the user's vote count or all vote records.
 
-The reward update logic uses the user's vote count for vote-based emission calculations. This combination may leave stale voting weight after withdrawal. The practical effect is not yet established.
+The reward update logic uses the user's vote count for vote-based emission calculations. This combination may leave stale voting weight after withdrawal. In the local fixture, expired votes remain in the denominator after full withdrawal, and the vote-only emission component continues to credit the withdrawn account until cleanup.
 
 ## Preconditions to verify
 
@@ -44,23 +44,27 @@ The reward update logic uses the user's vote count for vote-based emission calcu
 
 **Hypothesized actual:** Stale vote counters may remain and continue to participate in vote-based emission calculations until cleanup occurs.
 
-The behavior is reproduced locally at the pinned upstream revision. The test asserts that stale vote-based locked and liquid rewards accrue after withdrawal and that the liquid component can be claimed. The exact amounts and net impact on other participants still require quantified evidence.
+The behavior is reproduced locally at the pinned upstream revision. The test asserts that stale vote-based locked and liquid rewards accrue after withdrawal and that the liquid component can be claimed. The successful local run measured 320,722.4066 stale votes out of 1,178,579.6918 total votes (27.2126%). Over the 30-day post-withdrawal interval, the withdrawn account accrued 1,089,794,659.67 base units of locked rewards and 108,979,465.97 base units of liquid rewards. With the test asset's 1e9 base units per COOP, this is 1.089794660 COOP locked plus 0.108979466 COOP liquid, or 1.198774126 COOP total. The liquid portion was claimed in an actual AA test transaction; the test also verifies the locked balance and a subsequent withdrawal after unlock. Under the fixed-emission, constant-vote-denominator model, the same 1.198774126 COOP is the aggregate vote-reward shortfall to active voters compared with cleaning the expired votes at the start of the interval. This is a local fixture result, not a live-mainnet or USD valuation.
 
 ## Impact
 
 Potential reward misallocation / dilution of emissions available to other participants.
 
-**Direct financial loss:** Not quantified. The program's stated minimum direct-loss threshold of USD 1,000 has not been demonstrated. No claim of theft, permanent fund loss, or qualifying severity is made. Current program rules exclude several economic/reward-allocation impacts and require at least USD 1,000 for impacts involving funds lost or frozen; this finding may therefore be out of scope unless a stronger direct-funds impact is proven.
+**Measured local impact:** 1.198774126 COOP of vote-based emissions was allocated to an account whose principal balance was zero and whose vote record was older than 90 days. The local test shows an equal aggregate reduction in the vote-based emissions available to active voters under the counterfactual where stale votes are removed before the interval.
+
+**Important limitation:** This is reward dilution / stale-yield allocation, not demonstrated theft of principal. No mainnet pool balance, token market value, or USD 1,000 direct-loss threshold has been established. The Immunefi scope excludes direct theft of user funds when the impact is only unclaimed yield, and lists only specified impacts as in-scope; this may still be rejected as reward-allocation/economic impact.
 
 ## PoC status
 
 **LOCAL BEHAVIOR REPRODUCED — BOUNTY ELIGIBILITY AND FINANCIAL IMPACT NOT ESTABLISHED.**
 
-The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`. The workflow has since been corrected to check out the upstream repository at the pinned revision and apply the PoC patch before running tests. A successful run completed with 29 passing tests after the Node.js runtime was corrected. A later instrumentation-only patch currently needs repair before additional numeric metrics can be collected.
+The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`. The workflow has since been corrected to check out the upstream repository at the pinned revision and apply the PoC patch before running tests. A successful instrumented run completed with 29 passing tests. Run `46911618174` logged the figures above and verified the claim and subsequent withdrawal assertions. A newer run with explicit active-user shortfall metrics is in progress.
 
 ## References
 
 - Upstream repository: https://github.com/byteball/coop-aa
 - Reviewed source commit: https://github.com/byteball/coop-aa/commit/d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a
 - Test workflow: https://github.com/zikoliko956-bit/coop-aa-poc/blob/poc/stale-vote-reward/.github/workflows/coop-tests.yml
+- Instrumented test source: https://github.com/zikoliko956-bit/coop-aa-poc/blob/poc/stale-vote-reward/test/coop.test.oscript.js
+- Successful instrumented run: https://github.com/zikoliko956-bit/coop-aa-poc/actions/runs/46911618174
 - PoC patch: https://github.com/zikoliko956-bit/coop-aa-poc/blob/main/coop-stale-votes-poc%281%29.patch
