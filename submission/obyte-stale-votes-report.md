@@ -54,6 +54,8 @@ Potential reward misallocation / dilution of emissions available to other partic
 
 **Important limitation:** This is reward dilution / stale-yield allocation, not demonstrated theft of principal. No mainnet pool balance, token market value, or USD 1,000 direct-loss threshold has been established. The Immunefi scope excludes direct theft of user funds when the impact is only unclaimed yield, and lists only specified impacts as in-scope; this may still be rejected as reward-allocation/economic impact.
 
+**Cleanup limitation:** The `delete_expired_votes` loop runs before the normal vote-path balance and unlock checks, and a different eligible user can supply expired `(from,to)` pairs when making a valid vote. The existing local suite already exercises Bob deleting an expired Alice-to-Bob vote. Thus stale records are lazily removable by another active voter; the finding is a race/window before cleanup, not an irrevocable lock or an access-control bypass. This materially weakens severity and scope eligibility.
+
 ## PoC status
 
 **LOCAL BEHAVIOR REPRODUCED — BOUNTY ELIGIBILITY AND FINANCIAL IMPACT NOT ESTABLISHED.**
