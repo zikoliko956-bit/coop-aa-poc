@@ -889,6 +889,7 @@ describe('COOP', function () {
 
 		// Independently calculate the helper's current-balance accrual before applying it.
 		const preUpdateLiquidBalance = this.bob_profile.liquid_balance || 0
+		const preUpdateLockedRewards = this.bob_profile.locked_rewards || 0
 		const deltaLiquidPerVote = this.state.liquid_emissions_per_vote - this.bob_profile.last_liquid_emissions_per_vote
 		const deltaLiquidPerVb = this.state.liquid_emissions_per_vb - this.bob_profile.last_liquid_emissions_per_vb
 		const directActualLiquid = preUpdateLiquidBalance +
@@ -911,9 +912,11 @@ describe('COOP', function () {
 			directActual: directActualLiquid,
 		}))
 		this.update_user(this.bob_profile, snap.timestamp)
+		const actualLockedAccrual = this.bob_profile.locked_rewards - preUpdateLockedRewards
 		expect(this.bob_profile.liquid_balance).to.be.closeTo(directActualLiquid, 1e-5)
 		expect(this.bob_profile.liquid_balance).to.be.gt(expectedLiquidAtOldBalance)
-		expect(this.bob_profile.balance - (this.bob_profile.balance - this.bob_profile.locked_rewards)).to.be.gt(expectedLockedAtOldBalance)
+		expect(actualLockedAccrual).to.be.closeTo(expectedLockedAtOldBalance + retroactiveLockedExcess, 1e-5)
+		expect(actualLockedAccrual).to.be.gt(expectedLockedAtOldBalance)
 
 		const claimed_amount = Math.floor(this.bob_profile.liquid_balance)
 		expect(claimed_amount).to.be.gt(Math.floor(expectedLiquidAtOldBalance))
@@ -945,7 +948,8 @@ describe('COOP', function () {
 			actual_liquid_reward: this.bob_profile.liquid_balance,
 			retroactive_liquid_excess: retroactiveLiquidExcess,
 			baseline_locked_reward: expectedLockedAtOldBalance,
-			actual_locked_reward: this.bob_profile.locked_rewards,
+			actual_locked_accrual_for_interval: actualLockedAccrual,
+			cumulative_locked_rewards_after_update: this.bob_profile.locked_rewards,
 			retroactive_locked_excess: retroactiveLockedExcess,
 			claimed_liquid_payment: claimed_amount,
 		}))
