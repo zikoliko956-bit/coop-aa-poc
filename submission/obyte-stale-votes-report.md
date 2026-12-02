@@ -1,6 +1,6 @@
 # DRAFT — Obyte COOP stale-vote emissions
 
-**Status:** Not submitted. The proof of concept has not passed execution.  
+**Status:** Not submitted. A local PoC run passed 29 tests, including the stale-vote withdrawal/claim scenario. A later metrics-instrumentation edit is being debugged; no production exploit or qualifying financial impact has been established.  
 **Target:** Obyte Autonomous Agent for Obyte Coop  
 **Reviewed source revision:** `d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a`
 
@@ -8,7 +8,7 @@
 
 A possible stale-voting-power accounting issue may exist when an account's vote records expire but remain in state until explicit lazy cleanup. The hypothesis is that a user who fully withdraws can retain stale vote counters and may continue receiving vote-based emissions.
 
-This is a hypothesis requiring a successful local reproduction. No unauthorized reward extraction or loss has been demonstrated.
+A local reproduction demonstrates that an account can withdraw, retain an expired vote record, and later accrue and claim vote-based emissions. This demonstrates stale-vote reward accrual, not theft of principal or an unauthorized transfer from a victim.
 
 ## Affected asset
 
@@ -44,19 +44,19 @@ The reward update logic uses the user's vote count for vote-based emission calcu
 
 **Hypothesized actual:** Stale vote counters may remain and continue to participate in vote-based emission calculations until cleanup occurs.
 
-This expected/actual difference is not yet confirmed by an executed PoC.
+The behavior is reproduced locally at the pinned upstream revision. The test asserts that stale vote-based locked and liquid rewards accrue after withdrawal and that the liquid component can be claimed. The exact amounts and net impact on other participants still require quantified evidence.
 
 ## Impact
 
 Potential reward misallocation / dilution of emissions available to other participants.
 
-**Direct financial loss:** Not quantified. The program's stated minimum direct-loss threshold of USD 1,000 has not been demonstrated. No claim of theft, permanent fund loss, or qualifying severity is made at this stage.
+**Direct financial loss:** Not quantified. The program's stated minimum direct-loss threshold of USD 1,000 has not been demonstrated. No claim of theft, permanent fund loss, or qualifying severity is made. Current program rules exclude several economic/reward-allocation impacts and require at least USD 1,000 for impacts involving funds lost or frozen; this finding may therefore be out of scope unless a stronger direct-funds impact is proven.
 
 ## PoC status
 
-**UNVERIFIED — DO NOT TREAT AS A CONFIRMED VULNERABILITY.**
+**LOCAL BEHAVIOR REPRODUCED — BOUNTY ELIGIBILITY AND FINANCIAL IMPACT NOT ESTABLISHED.**
 
-The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`. The workflow has since been corrected to check out the upstream repository at the pinned revision and apply the PoC patch before running tests. A successful follow-up run and patch-application result are still required.
+The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`. The workflow has since been corrected to check out the upstream repository at the pinned revision and apply the PoC patch before running tests. A successful run completed with 29 passing tests after the Node.js runtime was corrected. A later instrumentation-only patch currently needs repair before additional numeric metrics can be collected.
 
 ## References
 
