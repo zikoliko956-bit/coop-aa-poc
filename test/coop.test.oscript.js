@@ -769,6 +769,22 @@ describe('COOP', function () {
 	it('Carol deposits with Bob as referrer', async () => {
 		const timestamp = await this.timetravel('0d')
 		this.update_emissions(timestamp)
+		// Snapshot Bob before the referral bonus increases his balance. The AA does not
+		// checkpoint Bob's emission indices before mutating his total_balance.
+		this.referralSnapshot = {
+			timestamp,
+			oldTotalBalance: this.bob_profile.total_balance,
+			oldLastLiquidPerVote: this.bob_profile.last_liquid_emissions_per_vote,
+			oldLastLiquidPerVb: this.bob_profile.last_liquid_emissions_per_vb,
+			oldLastLockedPerVote: this.bob_profile.last_locked_emissions_per_vote,
+			oldLastLockedPerVb: this.bob_profile.last_locked_emissions_per_vb,
+			currentLiquidPerVote: this.state.liquid_emissions_per_vote,
+			currentLiquidPerVb: this.state.liquid_emissions_per_vb,
+			currentLockedPerVote: this.state.locked_emissions_per_vote,
+			currentLockedPerVb: this.state.locked_emissions_per_vb,
+			votes: this.bob_profile.votes,
+			byVotesShare: this.variables.by_votes_share,
+		}
 		this.check_totals()
 		const term = 500
 		const amount = this.carol_liquid
@@ -849,6 +865,74 @@ describe('COOP', function () {
 			},
 		])
 
+	})
+
+
+	it('Bob claims referral-period emissions and exposes retroactive balance weighting', async () => {
+		const snap = this.referralSnapshot
+		expect(snap).to.exist
+		const expectedLiquidAtOldBalance =
+			snap.byVotesShare * snap.votes * (snap.currentLiquidPerVote - snap.oldLastLiquidPerVote) +
+			(1 - snap.byVotesShare) * snap.votes * snap.oldTotalBalance * (snap.currentLiquidPerVb - snap.oldLastLiquidPerVb)
+		const expectedLockedAtOldBalance =
+			snap.byVotesShare * snap.votes * (snap.currentLockedPerVote - snap.oldLastLockedPerVote) +
+			(1 - snap.byVotesShare) * snap.votes * snap.oldTotalBalance * (snap.currentLockedPerVb - snap.oldLastLockedPerVb)
+		const referralBalanceIncrease = this.bob_profile.total_balance - snap.oldTotalBalance
+		const retroactiveLiquidExcess =
+			(1 - snap.byVotesShare) * snap.votes * referralBalanceIncrease * (snap.currentLiquidPerVb - snap.oldLastLiquidPerVb)
+		const retroactiveLockedExcess =
+			(1 - snap.byVotesShare) * snap.votes * referralBalanceIncrease * (snap.currentLockedPerVb - snap.oldLastLockedPerVb)
+
+		expect(referralBalanceIncrease).to.be.gt(0)
+		expect(retroactiveLiquidExcess).to.be.gt(0)
+		expect(retroactiveLockedExcess).to.be.gt(0)
+
+		// The production AA now applies the larger balance to the entire uncheckpointed
+		// index delta. Mirror that calculation, then compare it with a pre-bonus baseline.
+		this.update_user(this.bob_profile, snap.timestamp)
+		expect(this.bob_profile.liquid_balance).to.be.closeTo(expectedLiquidAtOldBalance + retroactiveLiquidExcess, 1e-5)
+		expect(this.bob_profile.balance - (this.bob_profile.balance - this.bob_profile.locked_rewards)).to.be.closeTo(expectedLockedAtOldBalance + retroactiveLockedExcess, 1e-5)
+
+		const claimed_amount = Math.floor(this.bob_profile.liquid_balance)
+		expect(claimed_amount).to.be.gt(Math.floor(expectedLiquidAtOldBalance))
+		const { unit, error } = await this.bob.triggerAaWithData({
+			toAddress: this.coop_aa,
+			amount: 10_000,
+			data: { claim: 1 },
+		})
+		expect(error).to.be.null
+		expect(unit).to.be.validUnit
+		const { response } = await this.network.getAaResponseToUnitOnNode(this.bob, unit)
+		expect(response.response.error).to.be.undefined
+		expect(response.bounced).to.be.false
+		expect(response.response_unit).to.be.validUnit
+		expect(response.response.responseVars.message).to.eq('Claimed')
+		const { unitObj } = await this.bob.getUnitInfo({ unit: response.response_unit })
+		const payments = Utils.getExternalPayments(unitObj)
+		expect(payments).to.deep.equalInAnyOrder([{
+			asset: this.asset,
+			address: this.bobAddress,
+			amount: claimed_amount,
+		}])
+		console.log('REFERRAL_RETROACTIVE_METRICS', JSON.stringify({
+			old_referrer_balance: snap.oldTotalBalance,
+			new_referrer_balance: this.bob_profile.total_balance,
+			referral_balance_increase: referralBalanceIncrease,
+			by_votes_share: snap.byVotesShare,
+			baseline_liquid_reward: expectedLiquidAtOldBalance,
+			actual_liquid_reward: this.bob_profile.liquid_balance,
+			retroactive_liquid_excess: retroactiveLiquidExcess,
+			baseline_locked_reward: expectedLockedAtOldBalance,
+			actual_locked_reward: this.bob_profile.locked_rewards,
+			retroactive_locked_excess: retroactiveLockedExcess,
+			claimed_liquid_payment: claimed_amount,
+		}))
+		this.bob_liquid += claimed_amount
+		this.bob_profile.liquid_balance = 0
+		const { vars } = await this.bob.readAAStateVars(this.coop_aa)
+		expect(vars['user_' + this.bobAddress]).to.deepCloseTo(this.bob_profile, 13)
+		expect(vars.state).to.deepCloseTo(this.state, 13)
+		this.check_totals()
 	})
 
 
