@@ -72,4 +72,4 @@ jobs:
           if-no-files-found: ignore
 
 # Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
-# Re-run with both PoC hunks verified against the pinned upstream source.
+# Use the full instrumented test source copied from the harness.
