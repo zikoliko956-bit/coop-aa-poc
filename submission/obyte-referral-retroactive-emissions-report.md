@@ -39,7 +39,9 @@ The local fixture recorded:
 - Retroactive excess liquid reward: 200,325.74 base units (0.00020032574 COOP).
 - Actual liquid payment asserted in the AA claim transaction: 98,444,017 base units.
 
-The test compares the actual AA external payment against the pre-bonus baseline and confirms the claim is greater. The successful run `46916223905` logs an actual incremental locked-accrual value of 984,440,178.3453231 base units against a pre-bonus baseline of 982,436,920.9603778 base units, yielding 2,003,257.3849452566 base units (0.002003257385 COOP) of retroactive locked excess. The test asserts the incremental delta separately from cumulative `locked_rewards`; this assertion passed.
+The test compares the actual AA external payment against the pre-bonus baseline and confirms the claim is greater.
+
+A separate local-only multi-referral test was added in `test/referral-compounding.test.oscript.js` to measure two 30-day-separated referral bonuses before the referrer claims. The test snapshots the emission indices and the referrer's balance before each bonus, then compares the actual claim with a piecewise pre-bonus baseline. GitHub Actions run `46940090937` is still in progress; this amplification test is not yet confirmed and no metrics from it are claimed here. The successful run `46916223905` logs an actual incremental locked-accrual value of 984,440,178.3453231 base units against a pre-bonus baseline of 982,436,920.9603778 base units, yielding 2,003,257.3849452566 base units (0.002003257385 COOP) of retroactive locked excess. The test asserts the incremental delta separately from cumulative `locked_rewards`; this assertion passed.
 
 ## Impact and limitations
 
