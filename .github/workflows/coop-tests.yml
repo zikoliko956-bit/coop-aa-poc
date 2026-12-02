@@ -71,3 +71,4 @@ jobs:
           if-no-files-found: ignore
 
 # Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
+# Re-run with explicit stale-vote reward accounting metrics.
