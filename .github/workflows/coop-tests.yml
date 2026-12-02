@@ -7,6 +7,7 @@ on:
       - "poc/**"
     paths:
       - ".github/workflows/coop-tests.yml"
+      - "**/*.patch"
       - "**/*.oscript"
       - "**/*.js"
       - "package.json"
@@ -18,29 +19,48 @@ permissions:
 jobs:
   coop-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: Checkout PoC branch
+      - name: Checkout PoC harness
         uses: actions/checkout@v4
+        with:
+          path: harness
+
+      - name: Checkout upstream COOP AA at reviewed commit
+        uses: actions/checkout@v4
+        with:
+          repository: byteball/coop-aa
+          ref: d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a
+          path: upstream
 
       - name: Set up Node.js (project-compatible baseline)
         uses: actions/setup-node@v4
         with:
           node-version: "10.24.1"
 
-      - name: Show runtime versions
+      - name: Show runtime versions and source revision
         run: |
           node --version
           npm --version
+          git -C upstream rev-parse HEAD
+          test -f upstream/package.json
+          test -f upstream/test/coop.test.oscript.js
 
-      - name: Install dependencies
+      - name: Validate and apply stale-votes PoC patch
+        run: |
+          git -C upstream apply --recount --check harness/coop-stale-votes-poc\(1\).patch
+          git -C upstream apply --recount harness/coop-stale-votes-poc\(1\).patch
+
+      - name: Install upstream dependencies
+        working-directory: upstream
         run: npm install --no-audit --no-fund
 
-      - name: Run COOP test suite
+      - name: Run COOP test suite with PoC
+        working-directory: upstream
         shell: bash
         run: |
           set -o pipefail
-          npm run test:all 2>&1 | tee coop-test-output.log
+          npm run test:all 2>&1 | tee ../coop-test-output.log
 
       - name: Preserve test output
         if: always()
