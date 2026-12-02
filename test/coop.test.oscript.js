@@ -1266,8 +1266,6 @@ describe('COOP', function () {
 			expect(governance_vars['choice_' + this.carolAddress + '_' + name]).to.eq(value)
 		}
 		checkVar('by_votes_share', 0.3)
-		// Mirror the on-chain governance value in the local accounting helper.
-		this.variables.by_votes_share = 0.5
 		expect(governance_vars['votes_' + this.carolAddress]).deep.eq(this.carolVotes)
 
 		// One day after exit, only the vote-based reward component can accrue:
@@ -1289,6 +1287,8 @@ describe('COOP', function () {
 		const active_shortfall_locked = vote_pool_locked * stale_vote_fraction
 		const active_shortfall_liquid = vote_pool_liquid * stale_vote_fraction
 		console.log('STALE_VOTE_METRICS', JSON.stringify({by_votes_share: this.variables.by_votes_share, stale_votes, total_votes: this.state.total_votes, stale_vote_fraction, period_locked_emissions, period_liquid_emissions, vote_pool_locked, vote_pool_liquid, expected_stale_locked, expected_stale_liquid, active_shortfall_locked, active_shortfall_liquid, previous_locked_per_vote, previous_liquid_per_vote, current_locked_per_vote: this.state.locked_emissions_per_vote, current_liquid_per_vote: this.state.liquid_emissions_per_vote, total_votes_bal: this.state.total_votes_bal, carol_balance_before_update: this.carol_profile.balance, carol_liquid_before_update: this.carol_profile.liquid_balance}));
+		expect(active_shortfall_locked).to.be.closeTo(expected_stale_locked, 1e-5)
+		expect(active_shortfall_liquid).to.be.closeTo(expected_stale_liquid, 1e-5)
 		this.update_user(this.carol_profile, post_withdraw_timestamp)
 		console.log('STALE_VOTE_CREDIT', JSON.stringify({balance: this.carol_profile.balance, liquid_balance: this.carol_profile.liquid_balance, total_balance: this.carol_profile.total_balance, votes: this.carol_profile.votes, total_locked: this.state.total_locked, total_votes: this.state.total_votes, total_votes_bal: this.state.total_votes_bal}));
 		expect(this.carol_profile.balance).to.be.closeTo(expected_stale_locked, 1e-7)
