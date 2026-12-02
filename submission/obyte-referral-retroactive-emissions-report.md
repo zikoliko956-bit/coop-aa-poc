@@ -25,7 +25,7 @@ When the referrer later claims, the normal update formula multiplies the full in
 
 ## Local reproduction
 
-The test was added to `test/coop.test.oscript.js` in commit `0d5857de082c04b7406c25f9f4a3baffa5b567ee`. GitHub Actions run `46915844833` completed successfully with **30 passing tests**.
+The test was added to `test/coop.test.oscript.js` in commit `0d5857de082c04b7406c25f9f4a3baffa5b567ee`. The stricter follow-up assertion on incremental locked accrual was added in commit `85e2d8ee0bf5a5e50e925b9d52da9850c75e71da`. GitHub Actions run `46916223905` completed successfully on attempt 2 with **30 passing tests and 0 failures**. Attempt 1 hit a transient local-network/TPS-fee startup failure before the suite ran; attempt 2 completed the full suite.
 
 The local fixture recorded:
 
@@ -39,7 +39,7 @@ The local fixture recorded:
 - Retroactive excess liquid reward: 200,325.74 base units (0.00020032574 COOP).
 - Actual liquid payment asserted in the AA claim transaction: 98,444,017 base units.
 
-The test compares the actual AA external payment against the pre-bonus baseline and confirms the claim is greater. The same run's helper metrics estimate 2,003,257.38 base units (0.00200325738 COOP) of retroactive locked reward for the interval. A follow-up commit adds a direct assertion on the *incremental* locked-reward delta rather than the cumulative `locked_rewards` field; that stricter assertion is being rerun in CI.
+The test compares the actual AA external payment against the pre-bonus baseline and confirms the claim is greater. The successful run `46916223905` logs an actual incremental locked-accrual value of 984,440,178.3453231 base units against a pre-bonus baseline of 982,436,920.9603778 base units, yielding 2,003,257.3849452566 base units (0.002003257385 COOP) of retroactive locked excess. The test asserts the incremental delta separately from cumulative `locked_rewards`; this assertion passed.
 
 ## Impact and limitations
 
@@ -59,5 +59,5 @@ The finding may be classified as reward-accounting / economic impact and could b
 
 - Upstream source: https://github.com/byteball/coop-aa/blob/d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a/coop.oscript
 - PoC test: https://github.com/zikoliko956-bit/coop-aa-poc/blob/poc/stale-vote-reward/test/coop.test.oscript.js
-- Successful local test run (30 passing): https://github.com/zikoliko956-bit/coop-aa-poc/actions/runs/46915844833
+- Successful local test run with precise incremental locked-accrual assertion (30 passing, 0 failures): https://github.com/zikoliko956-bit/coop-aa-poc/actions/runs/46916223905
 - Follow-up precise locked-accrual assertion commit: https://github.com/zikoliko956-bit/coop-aa-poc/commit/85e2d8ee0bf5a5e50e925b9d52da9850c75e71da
