@@ -85,3 +85,5 @@ jobs:
 
 # Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
 # Run the quantitative PoC with governance-derived reward share and shortfall assertions.
+
+# Trigger fresh CI for the competing-support governance PoC.
