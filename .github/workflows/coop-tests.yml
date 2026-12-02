@@ -33,10 +33,10 @@ jobs:
           ref: d7d5e57f0c6932f8a0d644c23a81bf43ee29e22a
           path: upstream
 
-      - name: Set up Node.js (project-compatible baseline)
+      - name: Set up Node.js 20 (compatible with resolved transitive dependencies)
         uses: actions/setup-node@v4
         with:
-          node-version: "10.24.1"
+          node-version: "20"
 
       - name: Show runtime versions and source revision
         run: |
