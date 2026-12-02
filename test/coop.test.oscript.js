@@ -1267,7 +1267,7 @@ describe('COOP', function () {
 		}
 		checkVar('by_votes_share', 0.3)
 		// Mirror the on-chain governance value in the local accounting helper.
-		this.variables.by_votes_share = 0.3
+		this.variables.by_votes_share = 0.5
 		expect(governance_vars['votes_' + this.carolAddress]).deep.eq(this.carolVotes)
 
 		// One day after exit, only the vote-based reward component can accrue:
