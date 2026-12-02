@@ -45,10 +45,12 @@ jobs:
           git -C upstream rev-parse HEAD
           test -f upstream/package.json
           test -f upstream/test/coop.test.oscript.js
+          test -f harness/test/referral-compounding.test.oscript.js
 
-      - name: Install instrumented stale-votes PoC test
+      - name: Install instrumented COOP PoC tests
         run: |
           cp harness/test/coop.test.oscript.js upstream/test/coop.test.oscript.js
+          cp harness/test/referral-compounding.test.oscript.js upstream/test/referral-compounding.test.oscript.js
           git -C upstream diff --check
           git -C upstream diff --stat
 
@@ -56,20 +58,20 @@ jobs:
         working-directory: upstream
         run: npm install --no-audit --no-fund
 
-      - name: Run COOP test suite with PoC (retry transient local-network startup failures)
+      - name: Run COOP test suite with PoCs (retry transient local-network startup failures)
         working-directory: upstream
         shell: bash
         run: |
           set -uo pipefail
           for attempt in 1 2 3; do
-            echo "===== COOP test attempt ${attempt}/3 =====" | tee -a ../coop-test-output.log
+            echo "===== COOP test attempt \${attempt}/3 =====" | tee -a ../coop-test-output.log
             rm -rf testdata/runid-*
             if npm run test:all 2>&1 | tee -a ../coop-test-output.log; then
               exit 0
             fi
-            status=${PIPESTATUS[0]}
-            echo "Attempt ${attempt} failed with exit code ${status}" | tee -a ../coop-test-output.log
-            if [ "${attempt}" -lt 3 ]; then
+            status=\${PIPESTATUS[0]}
+            echo "Attempt \${attempt} failed with exit code \${status}" | tee -a ../coop-test-output.log
+            if [ "\${attempt}" -lt 3 ]; then
               sleep 10
             fi
           done
@@ -83,7 +85,4 @@ jobs:
           path: coop-test-output.log
           if-no-files-found: ignore
 
-# Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
-# Run the quantitative PoC with governance-derived reward share and shortfall assertions.
-
-# Trigger fresh CI for the competing-support governance PoC.
+# Local-only test harness. Upstream production source remains pinned and unchanged.
