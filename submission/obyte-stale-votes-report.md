@@ -58,7 +58,11 @@ Potential reward misallocation / dilution of emissions available to other partic
 
 **LOCAL BEHAVIOR REPRODUCED — BOUNTY ELIGIBILITY AND FINANCIAL IMPACT NOT ESTABLISHED.**
 
-The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`; that checkout issue was corrected. A successful instrumented run (`46911618174`) completed with 29 passing tests and verified the post-withdrawal claim and subsequent withdrawal assertions. Two later reruns failed during local-network startup with `all potential parents underpay the tps fee` before the test suite began, so those failures do not falsify the PoC. The workflow now retries transient local-network startup failures up to three times; retry-enabled run `46913981131` is in progress. The stale-vote result remains supported by the successful 29-test run; the retry is intended to reproduce it again with the explicit active-user shortfall assertions.
+The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`; that checkout issue was corrected. A successful instrumented run (`46911618174`) completed with 29 passing tests and verified the post-withdrawal claim and subsequent withdrawal assertions. Two later reruns failed during local-network startup with `all potential parents underpay the tps fee` before the test suite began, so those failures do not falsify the PoC. The workflow was updated to retry transient local-network startup failures up to three times. Retry-enabled run `46913981131` completed successfully with 29 passing tests and no failures. Its logs explicitly report `active_shortfall_locked` of 1,089,794,659.6745265 base units and `active_shortfall_liquid` of 108,979,465.96745259 base units, matching the stale allocation calculation within floating-point tolerance. This is stronger local reproduction evidence, but it does not establish a live-mainnet loss or in-scope bounty impact.
+
+## Follow-up investigation
+
+A separate local test for possible retroactive referral-balance weighting has been added to the PoC harness in commit `8d03c773512fa522302238ee9000f265231a3809`. Its CI run `46915306985` is pending; this is a separate hypothesis and is not included in the reproduced stale-vote finding until its assertions pass.
 
 ## References
 
