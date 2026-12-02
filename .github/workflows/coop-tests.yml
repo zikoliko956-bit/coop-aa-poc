@@ -64,14 +64,14 @@ jobs:
         run: |
           set -uo pipefail
           for attempt in 1 2 3; do
-            echo "===== COOP test attempt \${attempt}/3 =====" | tee -a ../coop-test-output.log
+            echo "===== COOP test attempt ${attempt}/3 =====" | tee -a ../coop-test-output.log
             rm -rf testdata/runid-*
             if npm run test:all 2>&1 | tee -a ../coop-test-output.log; then
               exit 0
             fi
-            status=\${PIPESTATUS[0]}
-            echo "Attempt \${attempt} failed with exit code \${status}" | tee -a ../coop-test-output.log
-            if [ "\${attempt}" -lt 3 ]; then
+            status=${PIPESTATUS[0]}
+            echo "Attempt ${attempt} failed with exit code ${status}" | tee -a ../coop-test-output.log
+            if [ "${attempt}" -lt 3 ]; then
               sleep 10
             fi
           done
