@@ -1159,6 +1159,20 @@ describe('COOP', function () {
 		expect(vote_response.response.error).to.be.undefined
 		expect(vote_response.bounced).to.be.false
 
+		// Bob adds a smaller competing vote. Once Carol removes her vote,
+		// Bob's value has positive support while the stale leader has zero.
+		const competing_value = 1
+		const { unit: competing_unit, error: competing_error } = await this.bob.triggerAaWithData({
+			toAddress: this.governance_aa,
+			amount: 10000,
+			data: { name, value: competing_value },
+		})
+		expect(competing_error).to.be.null
+		expect(competing_unit).to.be.validUnit
+		const { response: competing_response } = await this.network.getAaResponseToUnitOnNode(this.bob, competing_unit)
+		expect(competing_response.response.error).to.be.undefined
+		expect(competing_response.bounced).to.be.false
+
 		// Carol removes her vote by omitting value.
 		const { unit: remove_unit, error: remove_error } = await this.carol.triggerAaWithData({
 			toAddress: this.governance_aa,
@@ -1173,6 +1187,7 @@ describe('COOP', function () {
 
 		const { vars: after_remove } = await this.carol.readAAStateVars(this.governance_aa)
 		expect(after_remove['support_' + name + '_' + value] || 0).to.eq(0)
+		expect(after_remove['support_' + name + '_' + competing_value]).to.be.gt(0)
 		expect(after_remove['leader_' + name]).to.eq(value)
 		expect(after_remove['votes_' + this.carolAddress][name]).to.be.undefined
 
