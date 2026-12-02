@@ -8,7 +8,7 @@
 
 A possible stale-voting-power accounting issue may exist when an account's vote records expire but remain in state until explicit lazy cleanup. The hypothesis is that a user who fully withdraws can retain stale vote counters and may continue receiving vote-based emissions.
 
-A local reproduction demonstrates that an account can withdraw, retain an expired vote record, and later accrue and claim vote-based emissions. This demonstrates stale-vote reward accrual, not theft of principal or an unauthorized transfer from a victim.
+**Primary reproduced finding:** a fully withdrawn account can retain expired vote weight and subsequently accrue and claim vote-based emissions while its principal balance is zero. This is a concrete post-withdrawal reward-accounting failure reproduced against the pinned AA source, not merely a static-code suspicion. It demonstrates stale-vote reward accrual, not theft of principal or an unauthorized transfer from a victim.
 
 ## Affected asset
 
@@ -58,7 +58,7 @@ Potential reward misallocation / dilution of emissions available to other partic
 
 **LOCAL BEHAVIOR REPRODUCED — BOUNTY ELIGIBILITY AND FINANCIAL IMPACT NOT ESTABLISHED.**
 
-The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`. The workflow has since been corrected to check out the upstream repository at the pinned revision and apply the PoC patch before running tests. A successful instrumented run completed with 29 passing tests. Run `46911618174` logged the figures above and verified the claim and subsequent withdrawal assertions. A newer run with explicit active-user shortfall metrics is in progress.
+The first GitHub Actions run failed before tests started because the harness repository did not contain the upstream project's `package.json`; that checkout issue was corrected. A successful instrumented run (`46911618174`) completed with 29 passing tests and verified the post-withdrawal claim and subsequent withdrawal assertions. Two later reruns failed during local-network startup with `all potential parents underpay the tps fee` before the test suite began, so those failures do not falsify the PoC. The workflow now retries transient local-network startup failures up to three times; retry-enabled run `46913981131` is in progress. The stale-vote result remains supported by the successful 29-test run; the retry is intended to reproduce it again with the explicit active-user shortfall assertions.
 
 ## References
 
