@@ -144,7 +144,7 @@
 +		const expected_stale_locked = this.variables.by_votes_share * stale_votes * (this.state.locked_emissions_per_vote - previous_locked_per_vote)
 +		const expected_stale_liquid = this.variables.by_votes_share * stale_votes * (this.state.liquid_emissions_per_vote - previous_liquid_per_vote)
 +		console.log('STALE_VOTE_METRICS', JSON.stringify({stale_votes, previous_locked_per_vote, previous_liquid_per_vote, current_locked_per_vote: this.state.locked_emissions_per_vote, current_liquid_per_vote: this.state.liquid_emissions_per_vote, expected_stale_locked, expected_stale_liquid, total_votes: this.state.total_votes, total_votes_bal: this.state.total_votes_bal, carol_balance_before_update: this.carol_profile.balance, carol_liquid_before_update: this.carol_profile.liquid_balance}));
- 		this.update_user(this.carol_profile, post_withdraw_timestamp)
++		this.update_user(this.carol_profile, post_withdraw_timestamp)
 +		console.log('STALE_VOTE_CREDIT', JSON.stringify({balance: this.carol_profile.balance, liquid_balance: this.carol_profile.liquid_balance, total_balance: this.carol_profile.total_balance, votes: this.carol_profile.votes, total_locked: this.state.total_locked, total_votes: this.state.total_votes, total_votes_bal: this.state.total_votes_bal}));
 +		expect(this.carol_profile.balance).to.be.closeTo(expected_stale_locked, 1e-7)
 +		expect(this.carol_profile.liquid_balance).to.be.closeTo(expected_stale_liquid, 1e-7)
