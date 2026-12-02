@@ -226,3 +226,5 @@ describe('COOP referral bonus compounding', function () {
 		await this.network.stop()
 	})
 })
+
+// This fixture runs only against the local aa-testkit network.
