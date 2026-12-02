@@ -71,4 +71,4 @@ jobs:
           if-no-files-found: ignore
 
 # Runtime fix: rocksdb-js 2.15.0 requires Node.js ^22.18.0 or >=24.
-# Re-run with merged non-overlapping PoC hunks and reward metrics.
+# Re-run with corrected unified diff hunk offsets.
