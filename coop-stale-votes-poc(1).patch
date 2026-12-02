@@ -128,7 +128,7 @@
  
  		this.carolVotes.by_votes_share.sqrt_balance = 0
  		const { vars: governance_vars } = await this.carol.readAAStateVars(this.governance_aa)
-@@ -54,5 +103,102 @@
+@@ -1214,5 +1263,102 @@
  		}
  		checkVar('by_votes_share', 0.3)
  		expect(governance_vars['votes_' + this.carolAddress]).deep.eq(this.carolVotes)
