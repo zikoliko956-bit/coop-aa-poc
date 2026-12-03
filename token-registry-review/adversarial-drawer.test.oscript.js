@@ -39,6 +39,17 @@ describe('Adversarial Token Registry drawer authorization', function () {
     const { response } = await this.network.getAaResponseToUnit(unit)
     expect(response.bounced).to.be.false
     expect(response.response.error).to.be.undefined
+
+    // First owner withdrawal starts the drawer warm-up timer; it does not pay yet.
+    const { unit: warmupUnit, error: warmupError } = await this.alice.triggerAaWithData({
+      toAddress: this.aaAddress, amount: 1e4,
+      data: { withdraw: 1, amount: this.amount, symbol: this.symbol,
+        asset: this.asset, drawer: 7 },
+    })
+    expect(warmupError).to.be.null
+    const { response: warmupResponse } = await this.network.getAaResponseToUnit(warmupUnit)
+    expect(warmupResponse.bounced).to.be.false
+    expect(warmupResponse.response_unit).to.be.null
   })
 
   it('rejects Bob withdrawing Alice drawer by supplying Alice address', async () => {
