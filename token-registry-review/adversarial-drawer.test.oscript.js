@@ -25,7 +25,7 @@ describe('Adversarial Token Registry drawer authorization', function () {
       toAddress: this.bobAddress, amount: 1e9,
     })
     expect(fundingError).to.be.null
-    expect(unit).to.be.validUnit
+    expect(fundingUnit).to.be.validUnit
     await this.network.witnessUntilStableOnNode(this.bob, fundingUnit)
 
     this.symbol = 'TST'
