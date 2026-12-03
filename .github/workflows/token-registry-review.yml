@@ -21,19 +21,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: npm
-          cache-dependency-path: token-registry-review/package-lock.json
 
       - name: Checkout upstream Token Registry AA
         run: |
           git clone --depth 1 https://github.com/byteball/token-registry-aa.git upstream
           git -C upstream rev-parse HEAD | tee upstream-commit.txt
+          cp token-registry-review/adversarial-drawer.test.oscript.js upstream/test/adversarial-drawer.test.oscript.js
 
       - name: Install upstream test dependencies
         working-directory: upstream
         run: npm install --no-audit --no-fund
 
-      - name: Run upstream Token Registry AA test suite
+      - name: Run upstream and adversarial AA tests
         working-directory: upstream
         run: npm test -- --reporter dot
 
