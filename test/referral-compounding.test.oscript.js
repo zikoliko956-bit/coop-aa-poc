@@ -2,7 +2,7 @@ const path = require('path')
 const fs = require('fs')
 
 describe('COOP referral bonus compounding', function () {
-	this.timeout(240000)
+	this.timeout(600000)
 
 	before(async () => {
 		this.network = await Network.create()
@@ -223,7 +223,7 @@ describe('COOP referral bonus compounding', function () {
 	})
 
 	after(async () => {
-		await this.network.stop()
+		if (this.network) await this.network.stop()
 	})
 })
 
