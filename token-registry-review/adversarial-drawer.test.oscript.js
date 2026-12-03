@@ -24,7 +24,7 @@ describe('Adversarial Token Registry drawer authorization', function () {
 
     this.aliceAddress = await this.alice.getAddress()
     this.bobAddress = await this.bob.getAddress()
-    const { address, error } = await this.deployer.deployAgent(path.join(__dirname, '../upstream/token-registry.oscript'))
+    const { address, error } = await this.deployer.deployAgent(path.join(__dirname, '../token-registry.oscript'))
     expect(error).to.be.null
     expect(address).to.be.validAddress
     this.aaAddress = address
