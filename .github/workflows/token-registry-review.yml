@@ -1,0 +1,41 @@
+name: Obyte Token Registry Drawer Review
+
+on:
+  push:
+    branches:
+      - poc/token-registry-drawer-review
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  token-registry-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout PoC harness
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+          cache-dependency-path: token-registry-review/package-lock.json
+
+      - name: Checkout upstream Token Registry AA
+        run: |
+          git clone --depth 1 https://github.com/byteball/token-registry-aa.git upstream
+          git -C upstream rev-parse HEAD | tee upstream-commit.txt
+
+      - name: Install upstream test dependencies
+        working-directory: upstream
+        run: npm install --no-audit --no-fund
+
+      - name: Run upstream Token Registry AA test suite
+        working-directory: upstream
+        run: npm test -- --reporter dot
+
+      - name: Run drawer authorization and accounting checks
+        run: node token-registry-review/check-drawer-invariants.js upstream/token-registry.oscript
