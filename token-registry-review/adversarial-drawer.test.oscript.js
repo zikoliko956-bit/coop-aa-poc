@@ -9,18 +9,24 @@ describe('Adversarial Token Registry drawer authorization', function () {
 
   before(async () => {
     this.network = await Network.create()
-      .with.wallet({ deployer: 100e9, alice: 100e9, bob: 100e9 })
+      .with.wallet({ alice: 100e9 })
       .with.asset({ asset: { cap: 1e15 } })
       .with.agent({ tr: path.join(__dirname, '../token-registry.oscript') })
       .run()
 
-    this.deployer = this.network.wallet.deployer
     this.alice = this.network.wallet.alice
-    this.bob = this.network.wallet.bob
+    ;[this.bob] = await Utils.asyncStartHeadlessWallets(this.network, 1)
     this.aliceAddress = await this.alice.getAddress()
     this.bobAddress = await this.bob.getAddress()
     this.aaAddress = this.network.agent.tr
     this.asset = this.network.asset.asset
+
+    const { unit: fundingUnit, error: fundingError } = await this.alice.sendBytes({
+      toAddress: this.bobAddress, amount: 1e9,
+    })
+    expect(fundingError).to.be.null
+    expect(unit).to.be.validUnit
+    await this.network.witnessUntilStableOnNode(this.bob, fundingUnit)
 
     this.symbol = 'TST'
     this.amount = 0.1e9
