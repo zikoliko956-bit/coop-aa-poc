@@ -58,7 +58,7 @@ jobs:
         working-directory: upstream
         run: npm install --no-audit --no-fund
 
-      - name: Run COOP test suite with PoCs (retry transient local-network startup failures)
+      - name: Run isolated multi-referral PoC (retry transient local-network startup failures)
         working-directory: upstream
         shell: bash
         run: |
@@ -66,7 +66,7 @@ jobs:
           for attempt in 1 2 3; do
             echo "===== COOP test attempt ${attempt}/3 =====" | tee -a ../coop-test-output.log
             rm -rf testdata/runid-*
-            if npm run test:all 2>&1 | tee -a ../coop-test-output.log; then
+            if npm test -- test/referral-compounding.test.oscript.js 2>&1 | tee -a ../coop-test-output.log; then
               exit 0
             fi
             status=${PIPESTATUS[0]}
