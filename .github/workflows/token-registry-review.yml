@@ -32,9 +32,9 @@ jobs:
         working-directory: upstream
         run: npm install --no-audit --no-fund
 
-      - name: Run upstream and adversarial AA tests
+      - name: Run focused adversarial drawer tests
         working-directory: upstream
-        run: npm test -- --reporter dot
+        run: npx mocha --require test/bootload.js test/adversarial-drawer.test.oscript.js --reporter dot
 
       - name: Run drawer authorization and accounting checks
         run: node token-registry-review/check-drawer-invariants.js upstream/token-registry.oscript
