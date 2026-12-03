@@ -8,35 +8,19 @@ describe('Adversarial Token Registry drawer authorization', function () {
   this.timeout(120 * 1000)
 
   before(async () => {
-    this.network = await Network.create().run()
-    this.genesis = await this.network.getGenesisNode().ready()
-    ;[this.deployer, this.alice, this.bob] = await Utils.asyncStartHeadlessWallets(this.network, 3)
+    this.network = await Network.create()
+      .with.wallet({ deployer: 100e9, alice: 100e9, bob: 100e9 })
+      .with.asset({ asset: { cap: 1e15 } })
+      .with.agent({ tr: path.join(__dirname, '../token-registry.oscript') })
+      .run()
 
-    for (const wallet of [this.deployer, this.alice, this.bob]) {
-      const { unit, error } = await this.genesis.sendBytes({
-        toAddress: await wallet.getAddress(),
-        amount: 100e9,
-      })
-      expect(error).to.be.null
-      expect(unit).to.be.validUnit
-      await this.network.witnessUntilStable(unit)
-    }
-
+    this.deployer = this.network.wallet.deployer
+    this.alice = this.network.wallet.alice
+    this.bob = this.network.wallet.bob
     this.aliceAddress = await this.alice.getAddress()
     this.bobAddress = await this.bob.getAddress()
-    const { address, error } = await this.deployer.deployAgent(path.join(__dirname, '../token-registry.oscript'))
-    expect(error).to.be.null
-    expect(address).to.be.validAddress
-    this.aaAddress = address
-
-    const { unit: assetUnit, error: assetError } = await this.alice.createAsset({
-      cap: 1e15, is_private: false, is_transferrable: true, auto_destroy: false,
-      fixed_denominations: false, issued_by_definer_only: true,
-      cosigned_by_definer: false, spender_attested: false,
-    })
-    expect(assetError).to.be.null
-    this.asset = assetUnit
-    await this.network.witnessUntilStable(assetUnit)
+    this.aaAddress = this.network.agent.tr
+    this.asset = this.network.asset.asset
 
     this.symbol = 'TST'
     this.amount = 0.1e9
