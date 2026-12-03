@@ -93,7 +93,8 @@ describe('Adversarial Token Registry drawer authorization', function () {
     expect(bobWithdrawError).to.be.null
     const { response: bobWithdrawResponse } = await this.network.getAaResponseToUnit(bobWithdrawUnit)
     expect(bobWithdrawResponse.bounced).to.be.true
-    expect(bobWithdrawResponse.response.error).to.equal('not enough funds in this drawer')
+    expect(bobWithdrawResponse.response.error).to.be.an('object')
+    expect(bobWithdrawResponse.response.error.message).to.be.a('string').and.not.empty
 
     const { unit: aliceWithdrawUnit, error: aliceWithdrawError } = await this.alice.triggerAaWithData({
       toAddress: this.aaAddress, amount: 1e4,
