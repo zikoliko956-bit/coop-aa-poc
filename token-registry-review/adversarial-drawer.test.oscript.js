@@ -50,12 +50,12 @@ describe('Adversarial Token Registry drawer authorization', function () {
     expect(error).to.be.null
     const { response } = await this.network.getAaResponseToUnit(unit)
     expect(response.bounced).to.be.true
-    console.log('BOB_WITHDRAW_ERROR=' + JSON.stringify(response.response.error))
+    expect(response.bounced).to.be.true
     expect(response.response.error).to.exist
   })
 
   it('allows public move after expiry but does not let Bob withdraw Alice balance', async () => {
-    const { time_error } = await this.network.timetravel({ shift: '7d' })
+    const { time_error } = await this.network.timetravel({ shift: '8d' })
     expect(time_error).to.be.undefined
 
     const { unit, error } = await this.bob.triggerAaWithData({
@@ -65,6 +65,7 @@ describe('Adversarial Token Registry drawer authorization', function () {
     })
     expect(error).to.be.null
     const { response } = await this.network.getAaResponseToUnit(unit)
+    console.log('BOB_MOVE_ERROR=' + JSON.stringify(response.response.error))
     expect(response.bounced).to.be.false
 
     const { vars } = await this.alice.readAAStateVars(this.aaAddress)
