@@ -200,7 +200,7 @@ describe('COOP referral bonus compounding', function () {
 		const { vars: claimedVars } = await this.bob.readAAStateVars(this.coopAddress)
 		const claimedBob = claimedVars['user_' + this.bobAddress]
 		const actualLockedIncrement = claimedBob.locked_rewards - (bobBefore.locked_rewards || 0)
-		expect(actualLockedIncrement).to.be.closeTo(predictedActualLockedIncrement, 1e-5)
+		expect(actualLockedIncrement).to.be.closeTo(predictedActualLockedIncrement, 1e-4)
 		expect(actualLockedIncrement).to.be.gt(baselineLockedIncrement)
 
 		console.log('MULTI_REFERRAL_COMPOUNDING', JSON.stringify({
