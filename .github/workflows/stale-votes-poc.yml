@@ -1,0 +1,42 @@
+name: COOP stale-votes PoC
+
+on:
+  push:
+    paths:
+      - 'coop-stale-votes-poc(1).patch'
+      - '.github/workflows/stale-votes-poc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout PoC
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '14'
+          cache: npm
+          cache-dependency-path: target/package-lock.json
+
+      - name: Clone upstream source
+        run: git clone --depth 1 https://github.com/byteball/coop-aa.git target
+
+      - name: Install dependencies
+        working-directory: target
+        run: npm install --no-audit --no-fund
+
+      - name: Apply local-only test patch
+        run: |
+          cd target
+          git apply "../coop-stale-votes-poc(1).patch"
+
+      - name: Run focused reproduction
+        working-directory: target
+        run: npm test -- --grep "Carol withdraws, then claims emissions from an expired stale vote"
