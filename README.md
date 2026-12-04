@@ -14,7 +14,7 @@ The test also checks that:
 
 ## Run
 
-The GitHub Actions workflow clones the public upstream repository into an ephemeral runner, applies the patch, installs its dependencies, and runs only the added test. It does not modify the upstream repository or contact a live Obyte network.
+The GitHub Actions workflow clones the public upstream repository into an ephemeral runner, applies the patch, installs its dependencies, and runs the full sequential test suite, including the added test. It does not modify the upstream repository or contact a live Obyte network.
 
 You can also run it locally:
 
@@ -23,7 +23,7 @@ git clone https://github.com/byteball/coop-aa.git
 cd coop-aa
 git apply ../coop-aa-poc/coop-stale-votes-poc\(1\).patch
 npm install
-npm test -- --grep "Carol withdraws, then claims emissions from an expired stale vote"
+npm test
 ```
 
 ## Evidence status
