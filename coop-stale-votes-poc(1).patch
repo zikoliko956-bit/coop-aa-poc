@@ -229,5 +229,53 @@
 +		expect(this.carol_profile.balance).to.eq(0)
 +		expect(this.carol_profile.votes).to.eq(stale_votes)
 +		this.check_totals()
++
++		// Control: permissionlessly delete Carol's two expired vote records.
++		const carol_self_vote_before_cleanup = second_withdraw_vars['vote_' + this.carolAddress + '_' + this.carolAddress]
++		const carol_alice_vote_before_cleanup = second_withdraw_vars['vote_' + this.carolAddress + '_' + this.aliceAddress]
++		expect(carol_self_vote_before_cleanup).to.exist
++		expect(carol_alice_vote_before_cleanup).to.exist
++		expect(timestamp + 30 * 24 * 3600 - carol_self_vote_before_cleanup.ts).to.be.gt(90 * 24 * 3600)
++		expect(timestamp + 30 * 24 * 3600 - carol_alice_vote_before_cleanup.ts).to.be.gt(90 * 24 * 3600)
++
++		const cleanup_expired_vote = async (to_address) => {
++			const { unit, error } = await this.bob.triggerAaWithData({
++				toAddress: this.coop_aa,
++				amount: 10000,
++				data: {
++					vote: 1,
++					for: this.aliceAddress,
++					strength: 0,
++					delete_expired_votes: {
++						[this.carolAddress]: to_address,
++					},
++				},
++			})
++			expect(error).to.be.null
++			expect(unit).to.be.validUnit
++			const { response } = await this.network.getAaResponseToUnitOnNode(this.bob, unit)
++			expect(response.response.error).to.be.undefined
++			expect(response.bounced).to.be.false
++			expect(response.response.responseVars.message).to.eq('Voted')
++		}
++		await cleanup_expired_vote(this.carolAddress)
++		await cleanup_expired_vote(this.aliceAddress)
++		const { vars: cleaned_vars } = await this.carol.readAAStateVars(this.coop_aa)
++		expect(cleaned_vars['user_' + this.carolAddress].votes).to.be.closeTo(0, 1e-10)
++		expect(cleaned_vars['vote_' + this.carolAddress + '_' + this.carolAddress]).to.be.oneOf([undefined, false])
++		expect(cleaned_vars['vote_' + this.carolAddress + '_' + this.aliceAddress]).to.be.oneOf([undefined, false])
++
++		// After both expired votes are removed, Carol has no balance and cannot accrue or claim further rewards.
++		await this.timetravel('30d')
++		const { unit: no_reward_unit, error: no_reward_error } = await this.carol.triggerAaWithData({
++			toAddress: this.coop_aa,
++			amount: 10000,
++			data: { claim: 1, restake_percent: 0 },
++		})
++		expect(no_reward_error).to.be.null
++		expect(no_reward_unit).to.be.validUnit
++		const { response: no_reward_response } = await this.network.getAaResponseToUnitOnNode(this.carol, no_reward_unit)
++		expect(no_reward_response.bounced).to.be.true
++		expect(no_reward_response.response.error.message).to.eq('you have no liquid balance to withdraw')
  	})
  
