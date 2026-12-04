@@ -21,7 +21,10 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: '14'
+          node-version: '22.18.0'
+
+      - name: Verify runtime
+        run: node --version && npm --version
 
       - name: Clone upstream source
         run: git clone --depth 1 https://github.com/byteball/coop-aa.git target
