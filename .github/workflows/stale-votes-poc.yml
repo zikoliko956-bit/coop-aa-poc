@@ -22,8 +22,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '14'
-          cache: npm
-          cache-dependency-path: target/package-lock.json
 
       - name: Clone upstream source
         run: git clone --depth 1 https://github.com/byteball/coop-aa.git target
