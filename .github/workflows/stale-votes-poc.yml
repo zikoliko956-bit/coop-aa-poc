@@ -35,6 +35,6 @@ jobs:
           cd target
           git apply "../coop-stale-votes-poc(1).patch"
 
-      - name: Run focused reproduction
+      - name: Run full COOP test suite (the target test depends on prior fixtures)
         working-directory: target
-        run: npm test -- --grep "Carol withdraws, then claims emissions from an expired stale vote"
+        run: npm test
